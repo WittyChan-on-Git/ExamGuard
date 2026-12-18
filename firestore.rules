@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /exams/{exam}/events/{id} {
+   allow read: if request.auth != null && request.auth.uid == "REPLACE_WITH_FACULTY_UID";
+   allow create: if request.auth != null && exam == "mca-test-01"
+    && exists(/databases/$(database)/documents/roster/$(request.auth.uid))
+    && request.resource.data.keys().hasOnly(['uid','email','session','type','seconds','warnings','away','review','at','received'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.received == request.time
+    && request.resource.data.at is int && request.resource.data.at > 0 && request.resource.data.at < 8640000000000000
+    && request.resource.data.session is string && request.resource.data.session.size() == 36
+    && request.resource.data.type is string && request.resource.data.type.size() < 60
+    && request.resource.data.seconds is int && request.resource.data.warnings is int
+    && request.resource.data.away is int && request.resource.data.review is bool;
+  }
+ }
+}
